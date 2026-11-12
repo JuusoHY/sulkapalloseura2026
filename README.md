@@ -18,7 +18,7 @@ Sovellus käyttää Pythonia (suositus 3.12), Flaskia ja SQLite-tietokantaa. Mui
 
    ```bash
    git clone https://github.com/JuusoHY/sulkapalloseura2026.git
-   cd sulkapalloseura
+   cd sulkapalloseura2026
    ```
 
 
