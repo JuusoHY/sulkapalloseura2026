@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Poista pelivuoro{% endblock %}
+{% block content %}
+  <h1>Poista pelivuoro</h1>
+  <p>Haluatko varmasti poistaa ilmoituksen <strong>{{ announcement.title }}</strong>?</p>
+  <form action="{{ url_for('delete_announcement', announcement_id=announcement.id) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <button type="submit" class="danger">Kyllä, poista ilmoitus</button>
+    <a class="button secondary" href="{{ url_for('show_announcement', announcement_id=announcement.id) }}">Peruuta</a>
+  </form>
+{% endblock %}

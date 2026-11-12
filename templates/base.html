@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sulkapalloseura{% endblock %} – Sulkapalloseura</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <a class="brand" href="{{ url_for('index') }}">Sulkapalloseura</a>
+      <nav aria-label="Päävalikko">
+        <a href="{{ url_for('index') }}">Pelivuorot</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('new_announcement') }}">Lisää pelivuoro</a>
+          <span class="username">{{ session.username }}</span>
+          <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+            <button type="submit" class="link-button">Kirjaudu ulos</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Kirjaudu</a>
+          <a href="{{ url_for('register') }}">Luo tunnus</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% for message in get_flashed_messages() %}
+      <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container"><p>Harjoitustyö – Tietokannat ja web-ohjelmointi</p></footer>
+</body>
+</html>

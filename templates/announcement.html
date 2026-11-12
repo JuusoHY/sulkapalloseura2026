@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ announcement.title }}{% endblock %}
+{% block content %}
+  <p><a href="{{ url_for('index') }}">← Kaikki pelivuorot</a></p>
+  <article class="card details">
+    <h1>{{ announcement.title }}</h1>
+    <p><strong>Pelipaikka:</strong> {{ announcement.location }}</p>
+    <p><strong>Päivä:</strong> {{ announcement.play_date }}</p>
+    <p><strong>Kellonaika:</strong> {{ announcement.play_time }}</p>
+    <p><strong>Tarvittava pelaajamäärä:</strong> {{ announcement.players_needed }}</p>
+    <p><strong>Ilmoittaja:</strong> {{ announcement.username }}</p>
+    {% if announcement.description %}
+      <h2>Lisätietoja</h2>
+      <p class="description">{{ announcement.description }}</p>
+    {% endif %}
+    {% if session.user_id == announcement.user_id %}
+      <div class="actions">
+        <a class="button" href="{{ url_for('edit_announcement', announcement_id=announcement.id) }}">Muokkaa</a>
+        <a class="button secondary" href="{{ url_for('delete_announcement', announcement_id=announcement.id) }}">Poista</a>
+      </div>
+    {% endif %}
+  </article>
+{% endblock %}

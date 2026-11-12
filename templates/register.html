@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Luo tunnus{% endblock %}
+{% block content %}
+  <h1>Luo tunnus</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form action="{{ url_for('register') }}" method="post" class="form-card">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <label for="username">Käyttäjätunnus</label>
+    <input id="username" name="username" type="text" required minlength="3" maxlength="30"
+           autocomplete="username" value="{{ username or '' }}">
+    <label for="password1">Salasana (vähintään 8 merkkiä)</label>
+    <input id="password1" name="password1" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+    <label for="password2">Salasana uudestaan</label>
+    <input id="password2" name="password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+    <button type="submit">Luo tunnus</button>
+  </form>
+{% endblock %}

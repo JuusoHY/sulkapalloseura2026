@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pelivuorot{% endblock %}
+{% block content %}
+  <div class="heading-row">
+    <div>
+      <h1>Etsi peliseuraa sulkapalloon</h1>
+      <p>Löydä pelivuoro tai julkaise oma ilmoitus.</p>
+    </div>
+    {% if session.user_id %}
+      <a class="button" href="{{ url_for('new_announcement') }}">+ Lisää pelivuoro</a>
+    {% endif %}
+  </div>
+  <form action="{{ url_for('index') }}" method="get" class="search-form">
+    <label for="q">Hae ilmoituksia otsikon, paikan tai kuvauksen perusteella</label>
+    <div class="search-row">
+      <input type="search" name="q" id="q" value="{{ search }}" maxlength="100"
+             placeholder="Esim. Kumpula" aria-label="Hakusana">
+      <button type="submit">Hae</button>
+    </div>
+  </form>
+  {% if search %}<p>Hakutulokset sanalle <strong>{{ search }}</strong>: {{ announcements|length }}</p>{% endif %}
+  {% if announcements %}
+    <div class="list">
+      {% for a in announcements %}
+        <article class="card">
+          <h2><a href="{{ url_for('show_announcement', announcement_id=a.id) }}">{{ a.title }}</a></h2>
+          <p><strong>Paikka:</strong> {{ a.location }}</p>
+          <p><strong>Aika:</strong> {{ a.play_date }} klo {{ a.play_time }}</p>
+          <p><strong>Tarvitaan:</strong> {{ a.players_needed }} pelaajaa</p>
+          <p class="muted">Lisääjä: {{ a.username }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Ilmoituksia ei löytynyt. {% if search %}Kokeile toista hakusanaa.{% else %}Ole ensimmäinen ilmoittaja!{% endif %}</p>
+  {% endif %}
+{% endblock %}

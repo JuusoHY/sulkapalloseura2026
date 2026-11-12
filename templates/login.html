@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Kirjaudu sisään{% endblock %}
+{% block content %}
+  <h1>Kirjaudu sisään</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form action="{{ url_for('login') }}" method="post" class="form-card">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <label for="username">Käyttäjätunnus</label>
+    <input id="username" name="username" required autocomplete="username" value="{{ username or '' }}">
+    <label for="password">Salasana</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="submit">Kirjaudu</button>
+  </form>
+  <p>Eikö sinulla ole tunnusta? <a href="{{ url_for('register') }}">Luo tunnus</a>.</p>
+{% endblock %}
