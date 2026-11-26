@@ -1,0 +1,113 @@
+"""Checkpoint 4 feature and security tests using unittest and Flask's test client."""
+
+import sqlite3
+from contextlib import closing
+import tempfile
+import unittest
+from pathlib import Path
+
+import app
+import db
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class CheckpointFourTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        db.DATABASE = str(Path(self.tempdir.name) / "test.db")
+        with closing(sqlite3.connect(db.DATABASE)) as connection:
+            connection.executescript((ROOT / "schema.sql").read_text(encoding="utf-8"))
+        app.app.config.update(TESTING=True)
+        self.client = app.app.test_client()
+        self.payload = {
+            "title": "Kaksinpeli", "location": "Kumpula UniSport",
+            "play_date": "2026-12-01", "play_time": "17:30",
+            "players_needed": "2", "description": "Tervetuloa!",
+            "class_ids": ["1", "4"],
+        }
+
+    def tearDown(self):
+        self.tempdir.cleanup()
+
+    def token(self):
+        self.client.get("/")
+        with self.client.session_transaction() as sess:
+            return sess["csrf_token"]
+
+    def register_and_login(self, name):
+        self.assertEqual(self.client.post("/register", data={
+            "csrf_token": self.token(), "username": name,
+            "password1": "salasana123", "password2": "salasana123",
+        }).status_code, 302)
+        self.assertEqual(self.client.post("/login", data={
+            "csrf_token": self.token(), "username": name,
+            "password": "salasana123",
+        }).status_code, 302)
+
+    def create_announcement(self, payload=None):
+        data = dict(self.payload if payload is None else payload)
+        data["csrf_token"] = self.token()
+        return self.client.post("/announcements/new", data=data)
+
+    def test_profile_classifications_and_messages(self):
+        self.register_and_login("pelaaja1")
+        self.assertEqual(self.client.get("/users/1").status_code, 200)
+        created = self.create_announcement()
+        self.assertEqual(created.status_code, 302)
+        detail = self.client.get("/announcements/1")
+        self.assertIn("Aloittelija".encode(), detail.data)
+        self.assertIn(b"Kumpula UniSport", detail.data)
+        profile = self.client.get("/users/1")
+        self.assertIn(b"Kaksinpeli", profile.data)
+        self.assertIn(b"1", profile.data)
+
+        self.client.post("/logout", data={"csrf_token": self.token()})
+        self.register_and_login("pelaaja2")
+        self.assertEqual(self.client.post(
+            "/announcements/1/comments", data={"content": "Hei!"}
+        ).status_code, 403)
+        response = self.client.post("/announcements/1/comments", data={
+            "content": "Tulen mukaan!", "csrf_token": self.token(),
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("Tulen mukaan!".encode(),
+                      self.client.get("/announcements/1").data)
+        self.assertEqual(self.client.get("/users/999").status_code, 404)
+
+    def test_input_and_permissions(self):
+        self.register_and_login("pelaaja1")
+        bad = dict(self.payload)
+        bad.update(title="x", play_time="invalid", class_ids=["9999"])
+        response = self.create_announcement(bad)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Otsikon".encode(), response.data)
+        self.assertIn("kellonaika".encode(), response.data)
+        self.assertIn("luokittelu".encode(), response.data)
+        self.assertEqual(self.create_announcement().status_code, 302)
+        self.client.post("/logout", data={"csrf_token": self.token()})
+        self.register_and_login("pelaaja2")
+        self.assertEqual(self.client.get("/announcements/1/edit").status_code, 403)
+        self.assertEqual(self.client.post("/announcements/1/delete", data={
+            "csrf_token": self.token(),
+        }).status_code, 403)
+        self.assertEqual(self.client.post("/announcements/1/comments", data={
+            "csrf_token": self.token(), "content": " " * 3,
+        }).status_code, 302)
+        with closing(sqlite3.connect(db.DATABASE)) as connection:
+            count = connection.execute("SELECT COUNT(id) FROM comments").fetchone()[0]
+        self.assertEqual(count, 0)
+
+    def test_long_password_rejected(self):
+        response = self.client.post("/register", data={
+            "csrf_token": self.token(), "username": "pitkasalasana",
+            "password1": "a" * 129, "password2": "a" * 129,
+        })
+        self.assertEqual(response.status_code, 400)
+        with closing(sqlite3.connect(db.DATABASE)) as connection:
+            count = connection.execute("SELECT COUNT(id) FROM users").fetchone()[0]
+        self.assertEqual(count, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

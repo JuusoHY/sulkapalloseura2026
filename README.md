@@ -1,81 +1,56 @@
 # Sulkapalloseura
 
-Sovelluksessa käyttäjät voivat etsiä peliseuraa sulkapalloon. Ilmoituksessa kerrotaan, missä ja milloin pelivuoro on sekä kuinka monta pelaajaa tarvitaan.
+Sulkapalloseura on Flaskilla ja SQLite-tietokannalla tehty sovellus sulkapallopelikavereiden etsimiseen. Sovelluksen käyttöliittymä on suomenkielinen. JavaScriptiä tai erillisiä CSS-kirjastoja ei käytetä.
 
 ## Toiminnot
 
-- Käyttäjä voi luoda tunnuksen, kirjautua sisään ja kirjautua ulos.
-- Kirjautunut käyttäjä voi lisätä pelivuoroilmoituksen ja muokata sekä poistaa omia ilmoituksiaan.
-- Kaikki käyttäjät voivat nähdä kaikkien lisäämät ilmoitukset ja niiden lisätiedot.
-- Ilmoituksia voi etsiä hakusanalla otsikon, pelipaikan tai kuvauksen perusteella.
-- Muut käyttäjät eivät voi muokata tai poistaa toisen käyttäjän ilmoituksia.
+- Käyttäjä voi rekisteröityä, kirjautua sisään ja kirjautua ulos.
+- Kirjautunut käyttäjä voi lisätä pelivuoroilmoituksia sekä muokata ja poistaa omiaan.
+- Kaikki voivat selata ilmoituksia ja hakea niitä otsikon, pelipaikan tai kuvauksen perusteella.
+- Jokaisen ilmoituksen kirjoittajan nimeä painamalla avautuu käyttäjäsivu, jossa näkyvät ilmoitusten määrä ja käyttäjän julkaisemien ilmoitusten lista.
+- Ilmoitukseen voi liittää yhden tai useamman pelipaikka- ja taitotasoluokittelun. Vaihtoehdot ovat tietokannassa.
+- Kirjautunut käyttäjä voi lähettää viestejä toisen käyttäjän ilmoitukseen. Viestit näkyvät ilmoitussivulla kirjoittajan nimellä.
+- Ilmoituksen muokkaaminen ja poistaminen on mahdollista vain sen kirjoittajalle. Lomakkeet sisältävät CSRF-suojauksen.
 
-## Sovelluksen asennus ja käynnistäminen
+## Asennus ja käynnistys Windows PowerShellissä
 
-Sovellus käyttää Pythonia (suositus 3.12), Flaskia ja SQLite-tietokantaa. Muita erikseen asennettavia Python-kirjastoja ei tarvita. Seuraavat komennot on tarkoitettu macOS:lle ja Linuxille; Windowsin venv-aktivointi on eri.
+```powershell
+# Lataa projekti, jos sitä ei ole jo koneella.
+git clone https://github.com/JuusoHY/sulkapalloseura2026.git
+cd sulkapalloseura2026
 
-1. Lataa repositorio ja siirry sen kansioon:
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install flask
+.\.venv\Scripts\python.exe init_db.py
+.\.venv\Scripts\python.exe -m flask run --debug
+```
 
-   ```bash
-   git clone https://github.com/JuusoHY/sulkapalloseura2026.git
-   cd sulkapalloseura2026
-   ```
+Avaa selaimessa http://127.0.0.1:5000/.
 
+Jos tietokanta on luotu vanhemmalla sovellusversiolla, aja **kerran**:
 
-2. Luo ja aktivoi virtuaaliympäristö sekä asenna Flask:
+```powershell
+.\.venv\Scripts\python.exe migrate_v4.py
+```
 
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install flask
-   ```
-
-3. Luo SQLite-tietokanta `schema.sql`-tiedostosta:
-
-   ```bash
-   python3 init_db.py
-   ```
-
-   Vaihtoehtoisesti voit luoda tietokannan SQLite-komentorivityökalulla:
-
-   ```bash
-   sqlite3 database.db < schema.sql
-   ```
-
-4. Käynnistä sovellus:
-
-   ```bash
-   flask run --debug
-   ```
-
-5. Avaa selaimessa <http://127.0.0.1:5000/>.
-
-Tietokantatiedosto `database.db` muodostetaan paikallisesti, eikä sitä lisätä GitHubiin. Jos haluat aloittaa testauksen puhtaalta pöydältä, sammuta sovellus, poista `database.db` ja suorita `python3 init_db.py` uudelleen. Tämä poistaa kaikki aiemmat tiedot.
-
-Windowsin PowerShellissä virtuaaliympäristön voi aktivoida komennolla `.venv\Scripts\Activate.ps1`. Python-komentona voi käyttää `python` ja käynnistykseen `python -m flask run --debug`.
+`migrate_v4.py` lisää uudet taulut vanhaan tietokantaan eikä tyhjennä käyttäjiä tai ilmoituksia. Ennen päivitystä on hyvä ottaa `database.db`-tiedostosta varmuuskopio. `init_db.py` luo tietokannan vain, jos sitä ei vielä ole. Tietokantatiedostoa ei tallenneta Gitiin.
 
 ## Sovelluksen testaaminen
 
-1. Luo tunnus sivulla **Luo tunnus** (salasana vähintään 8 merkkiä).
-2. Kirjaudu tunnuksellasi sisään.
-3. Valitse **Lisää pelivuoro** ja luo ilmoitus, esimerkiksi *Kaksinpeli Kumpulassa*, *Kumpula UniSport*, päivä, aika ja pelaajamäärä.
-4. Katso ilmoituksen tietosivu, muokkaa ilmoitusta ja kokeile etusivulla hakua sanalla *Kumpula*.
-5. Luo toinen käyttäjätunnus ja tarkista, että kaikki näkevät ilmoituksen, mutta vain alkuperäinen kirjoittaja voi muokata tai poistaa sitä.
-6. Kirjaudu takaisin ensimmäisellä tunnuksella, poista ilmoitus ja tarkista, ettei se enää näy hakutuloksissa.
+1. Luo käyttäjä, kirjaudu sisään ja julkaise pelivuoro.
+2. Valitse julkaisemisen yhteydessä esimerkiksi **Kumpula UniSport** ja **Aloittelija**. Tarkista, että luokittelut näkyvät ilmoituksen sivulla.
+3. Avaa ilmoittajan käyttäjäsivu nimeä klikkaamalla. Tarkista ilmoitusten lukumäärä ja ilmoituslista.
+4. Luo toinen tunnus (kirjaudu ensin ulos), avaa ensimmäisen käyttäjän ilmoitus ja lähetä siihen viesti. Tarkista viestin näkyminen ilmoitussivulla.
+5. Tarkista, ettei toinen käyttäjä voi muokata eikä poistaa ensimmäisen ilmoitusta.
+6. Kokeile hakua. Muokkaa sitten ilmoituksen luokitteluja ja tarkista, että muutokset näkyvät.
+7. Kokeile virheellisiä lomakearvoja sekä puuttuvaa CSRF-tunnistetta. Virhetilanteissa tietojen ei tule tallentua.
 
-Automaattiset perustestit voi ajaa komennolla:
+Automaattiset testit:
 
-```bash
-python3 -m unittest discover -s tests -v
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 ## Toteutus
 
-- Python + Flask, HTML-sivupohjat ja itse kirjoitettu CSS
-- SQLite, suorat SQL-kyselyt (`db.py`), ei ORM-kirjastoa
-- Ei JavaScriptiä
-- Salasanat tallennetaan hash-muodossa; lomakkeissa on CSRF-suojaus ja syötteet tarkastetaan palvelimella
-
-## Jatkokehitys
-
-Myöhempiin välipalautuksiin on suunniteltu käyttäjäsivut, tietokantaan tallennetut pelipaikka- ja tasoluokittelut sekä ilmoituskohtaiset viestit. Nämä eivät vielä kuulu tähän versioon.
+Python, Flask, SQLite, Jinja/HTML ja itse tehty CSS. Tietokantaa käytetään parametrisoiduilla SQL-kyselyillä ilman ORM-kirjastoa. Koodissa tietokohteisiin liittyvät SQL-kyselyt on eriytetty moduuleihin `announcements.py`, `users.py`, `classifications.py` ja `comments.py`.
