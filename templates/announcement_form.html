@@ -2,24 +2,28 @@
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
   <h1>{{ heading }}</h1>
-  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if errors %}<div class="error" role="alert"><ul>
+    {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+  </ul></div>{% endif %}
   <form method="post" class="form-card"
         action="{% if announcement %}{{ url_for('edit_announcement', announcement_id=announcement.id) }}{% else %}{{ url_for('new_announcement') }}{% endif %}">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    <label for="title">Ilmoituksen otsikko</label>
-    <input name="title" id="title" required minlength="3" maxlength="100" value="{{ values.get('title', '') }}"
-           placeholder="Esim. Kaksinpeli Kumpulassa">
-    <label for="location">Pelipaikka</label>
-    <input name="location" id="location" required minlength="2" maxlength="100" value="{{ values.get('location', '') }}"
-           placeholder="Esim. Kumpula UniSport">
+    <label for="title">Ilmoituksen otsikko (3–100 merkkiä)</label>
+    <input name="title" id="title" required minlength="3" maxlength="100"
+           value="{{ values.get('title', '') }}" placeholder="Esim. Kaksinpeli Kumpulassa">
+    <label for="location">Pelipaikka (2–100 merkkiä)</label>
+    <input name="location" id="location" required minlength="2" maxlength="100"
+           value="{{ values.get('location', '') }}" placeholder="Esim. Kumpula UniSport">
     <label for="play_date">Pelipäivä</label>
-    <input name="play_date" id="play_date" type="date" required value="{{ values.get('play_date', '') }}">
-    <label for="play_time">Kellonaika</label>
-    <input name="play_time" id="play_time" type="time" required value="{{ values.get('play_time', '') }}">
-    <label for="players_needed">Tarvittavien pelaajien määrä</label>
+    <input name="play_date" id="play_date" type="date" required
+           value="{{ values.get('play_date', '') }}">
+    <label for="play_time">Kellonaika (24 h)</label>
+    <input name="play_time" id="play_time" type="time" required
+           value="{{ values.get('play_time', '') }}">
+    <label for="players_needed">Tarvittavien pelaajien määrä (1–20)</label>
     <input name="players_needed" id="players_needed" type="number" required min="1" max="20"
            value="{{ values.get('players_needed', 1) }}">
-    <label for="description">Lisätietoja (valinnainen)</label>
+    <label for="description">Lisätietoja (enintään 1000 merkkiä, valinnainen)</label>
     <textarea name="description" id="description" maxlength="1000" rows="5"
               placeholder="Esim. Mukaan mahtuu aloittelija">{{ values.get('description', '') }}</textarea>
     <button type="submit">{% if announcement %}Tallenna muutokset{% else %}Julkaise pelivuoro{% endif %}</button>
