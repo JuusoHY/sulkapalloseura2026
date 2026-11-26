@@ -10,6 +10,7 @@ from flask import Flask, abort, flash, redirect, render_template, request, sessi
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import announcements
+import classifications
 import users
 
 app = Flask(__name__)
@@ -79,6 +80,22 @@ def validate_announcement(values):
     if len(values["description"]) > 1000:
         errors.append("Kuvaus saa olla enintään 1000 merkkiä.")
     return errors
+
+
+def class_groups(options):
+    return {
+        "venue": [o for o in options if o["category"] == "venue"],
+        "skill": [o for o in options if o["category"] == "skill"],
+    }
+
+
+def announcement_form(heading, announcement, values, selected_ids, errors=None):
+    options = classifications.available()
+    return render_template(
+        "announcement_form.html", heading=heading, announcement=announcement,
+        values=values, selected_ids=selected_ids,
+        groups=class_groups(options), errors=errors or [],
+    )
 
 
 @app.route("/")
@@ -158,15 +175,21 @@ def new_announcement():
             return redirect(url_for("login"))
         abort(403)
     if request.method == "GET":
-        return render_template("announcement_form.html", heading="Uusi pelivuoro",
-                               announcement=None, values={})
+        return announcement_form("Uusi pelivuoro", None, {}, [])
     check_csrf()
     values = form_values()
-    errors = validate_announcement(values)
+    options = classifications.available()
+    selected_ids, class_errors = classifications.validate(
+        request.form.getlist("class_ids"), options,
+    )
+    errors = validate_announcement(values) + class_errors
     if errors:
-        return render_template("announcement_form.html", heading="Uusi pelivuoro",
-                               announcement=None, values=values, errors=errors), 400
+        return announcement_form(
+            "Uusi pelivuoro", None, values,
+            request.form.getlist("class_ids"), errors,
+        ), 400
     announcement_id = announcements.create(session["user_id"], values)
+    classifications.save(announcement_id, selected_ids)
     flash("Pelivuoro lisätty.")
     return redirect(url_for("show_announcement", announcement_id=announcement_id))
 
@@ -174,7 +197,10 @@ def new_announcement():
 @app.route("/announcements/<int:announcement_id>")
 def show_announcement(announcement_id):
     announcement = require_announcement(announcement_id)
-    return render_template("announcement.html", announcement=announcement)
+    return render_template(
+        "announcement.html", announcement=announcement,
+        class_labels=classifications.labels(announcement_id),
+    )
 
 
 @app.route("/announcements/<int:announcement_id>/edit", methods=["GET", "POST"])
@@ -182,15 +208,23 @@ def edit_announcement(announcement_id):
     announcement = require_announcement(announcement_id)
     check_owner(announcement)
     if request.method == "GET":
-        return render_template("announcement_form.html", heading="Muokkaa pelivuoroa",
-                               announcement=announcement, values=dict(announcement))
+        return announcement_form(
+            "Muokkaa pelivuoroa", announcement, dict(announcement),
+            classifications.selected(announcement_id),
+        )
     check_csrf()
     values = form_values()
-    errors = validate_announcement(values)
+    selected_ids, class_errors = classifications.validate(
+        request.form.getlist("class_ids"), classifications.available(),
+    )
+    errors = validate_announcement(values) + class_errors
     if errors:
-        return render_template("announcement_form.html", heading="Muokkaa pelivuoroa",
-                               announcement=announcement, values=values, errors=errors), 400
+        return announcement_form(
+            "Muokkaa pelivuoroa", announcement, values,
+            request.form.getlist("class_ids"), errors,
+        ), 400
     announcements.update(announcement_id, session["user_id"], values)
+    classifications.save(announcement_id, selected_ids)
     flash("Pelivuoro päivitetty.")
     return redirect(url_for("show_announcement", announcement_id=announcement_id))
 

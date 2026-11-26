@@ -2,9 +2,12 @@
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
   <h1>{{ heading }}</h1>
-  {% if errors %}<div class="error" role="alert"><ul>
-    {% for error in errors %}<li>{{ error }}</li>{% endfor %}
-  </ul></div>{% endif %}
+  {% if errors %}
+    <div class="error" role="alert">
+      <strong>Tarkista seuraavat tiedot:</strong>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
   <form method="post" class="form-card"
         action="{% if announcement %}{{ url_for('edit_announcement', announcement_id=announcement.id) }}{% else %}{{ url_for('new_announcement') }}{% endif %}">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
@@ -26,6 +29,26 @@
     <label for="description">Lisätietoja (enintään 1000 merkkiä, valinnainen)</label>
     <textarea name="description" id="description" maxlength="1000" rows="5"
               placeholder="Esim. Mukaan mahtuu aloittelija">{{ values.get('description', '') }}</textarea>
+    <fieldset>
+      <legend>Pelipaikan luokittelu (voit valita useita)</legend>
+      {% for option in groups.venue %}
+        <label class="check-option">
+          <input type="checkbox" name="class_ids" value="{{ option.id }}"
+                 {% if option.id in selected_ids or option.id|string in selected_ids %}checked{% endif %}>
+          {{ option.label }}
+        </label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Pelitaso (voit valita useita)</legend>
+      {% for option in groups.skill %}
+        <label class="check-option">
+          <input type="checkbox" name="class_ids" value="{{ option.id }}"
+                 {% if option.id in selected_ids or option.id|string in selected_ids %}checked{% endif %}>
+          {{ option.label }}
+        </label>
+      {% endfor %}
+    </fieldset>
     <button type="submit">{% if announcement %}Tallenna muutokset{% else %}Julkaise pelivuoro{% endif %}</button>
   </form>
   <p><a href="{{ url_for('index') }}">Takaisin pelivuoroihin</a></p>

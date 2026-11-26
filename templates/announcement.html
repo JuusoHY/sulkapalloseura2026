@@ -8,10 +8,20 @@
     <p><strong>Päivä:</strong> {{ announcement.play_date }}</p>
     <p><strong>Kellonaika:</strong> {{ announcement.play_time }}</p>
     <p><strong>Tarvittava pelaajamäärä:</strong> {{ announcement.players_needed }} {{ 'pelaaja' if announcement.players_needed == 1 else 'pelaajaa' }}</p>
-    <p><strong>Ilmoittaja:</strong> <a href="{{ url_for('show_user', user_id=announcement.user_id) }}">{{ announcement.username }}</a></p>
+    <p><strong>Ilmoittaja:</strong>
+      <a href="{{ url_for('show_user', user_id=announcement.user_id) }}">{{ announcement.username }}</a>
+    </p>
     {% if announcement.description %}
       <h2>Lisätietoja</h2>
       <p class="description">{{ announcement.description }}</p>
+    {% endif %}
+    {% if class_labels %}
+      <h2>Luokittelut</h2>
+      <ul>
+        {% for item in class_labels %}
+          <li>{{ 'Pelipaikka' if item.category == 'venue' else 'Taitotaso' }}: {{ item.label }}</li>
+        {% endfor %}
+      </ul>
     {% endif %}
     {% if session.user_id == announcement.user_id %}
       <div class="actions">
