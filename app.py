@@ -89,6 +89,16 @@ def index():
     )
 
 
+@app.route("/users/<int:user_id>")
+def show_user(user_id):
+    user = users.profile(user_id)
+    if user is None:
+        abort(404)
+    return render_template(
+        "user.html", user=user, announcements=announcements.for_user(user_id),
+    )
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":

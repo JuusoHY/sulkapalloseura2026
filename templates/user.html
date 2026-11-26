@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Käyttäjä {{ user.username }}{% endblock %}
+{% block content %}
+  <h1>Käyttäjä {{ user.username }}</h1>
+  <p><strong>Julkaistuja pelivuoroilmoituksia:</strong> {{ user.announcement_count }}</p>
+  <h2>Käyttäjän ilmoitukset</h2>
+  {% if announcements %}
+    <div class="list">
+      {% for a in announcements %}
+        <article class="card">
+          <h3><a href="{{ url_for('show_announcement', announcement_id=a.id) }}">{{ a.title }}</a></h3>
+          <p><strong>Paikka:</strong> {{ a.location }}</p>
+          <p><strong>Aika:</strong> {{ a.play_date }} klo {{ a.play_time }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">Käyttäjällä ei ole vielä ilmoituksia.</p>
+  {% endif %}
+  <p><a href="{{ url_for('index') }}">Takaisin pelivuoroihin</a></p>
+{% endblock %}

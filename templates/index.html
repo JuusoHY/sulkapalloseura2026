@@ -14,7 +14,7 @@
     <label for="q">Hae ilmoituksia otsikon, paikan tai kuvauksen perusteella</label>
     <div class="search-row">
       <input type="search" name="q" id="q" value="{{ search }}" maxlength="100"
-             placeholder="Esim. Kumpula" aria-label="Hakusana">
+             placeholder="Esim. Kumpula">
       <button type="submit">Hae</button>
     </div>
   </form>
@@ -26,8 +26,8 @@
           <h2><a href="{{ url_for('show_announcement', announcement_id=a.id) }}">{{ a.title }}</a></h2>
           <p><strong>Paikka:</strong> {{ a.location }}</p>
           <p><strong>Aika:</strong> {{ a.play_date }} klo {{ a.play_time }}</p>
-          <p><strong>Tarvitaan:</strong> {{ a.players_needed }} pelaajaa</p>
-          <p class="muted">Lisääjä: {{ a.username }}</p>
+          <p><strong>Tarvitaan:</strong> {{ a.players_needed }} {{ 'pelaaja' if a.players_needed == 1 else 'pelaajaa' }}</p>
+          <p class="muted">Lisääjä: <a href="{{ url_for('show_user', user_id=a.user_id) }}">{{ a.username }}</a></p>
         </article>
       {% endfor %}
     </div>
