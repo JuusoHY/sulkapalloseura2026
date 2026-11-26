@@ -33,6 +33,16 @@ CREATE TABLE announcement_classifications (
     PRIMARY KEY (announcement_id, option_id)
 );
 
+CREATE TABLE comments (
+    id INTEGER PRIMARY KEY,
+    announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    content TEXT NOT NULL CHECK (length(content) BETWEEN 1 AND 1000),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_comments_announcement ON comments(announcement_id, id);
+
 INSERT INTO classification_options (category, label) VALUES
     ('venue', 'Kumpula UniSport'),
     ('venue', 'Otaniemi UniSport'),

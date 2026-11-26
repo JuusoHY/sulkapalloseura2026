@@ -1,0 +1,11 @@
+
+/* Small checkpoint 4 additions */
+.card, .card h2, .card h3 { min-width: 0; overflow-wrap: anywhere; }
+fieldset { border: 1px solid #d6e1da; border-radius: 6px; margin-top: 1rem; }
+legend { font-weight: bold; }
+.check-option { display: flex; gap: .6rem; align-items: center; margin: .5rem 0; font-weight: normal !important; }
+.check-option input { width: auto; }
+.discussion { margin-top: 2rem; max-width: 700px; }
+.message { margin-bottom: .75rem; }
+.message .muted { margin-top: 0; }
+.error ul { margin: .5rem 0 0; }

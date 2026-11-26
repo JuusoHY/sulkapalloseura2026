@@ -17,6 +17,14 @@ CREATE TABLE IF NOT EXISTS announcement_classifications (
     option_id INTEGER NOT NULL REFERENCES classification_options(id),
     PRIMARY KEY (announcement_id, option_id)
 );
+CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY,
+    announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    content TEXT NOT NULL CHECK (length(content) BETWEEN 1 AND 1000),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_comments_announcement ON comments(announcement_id, id);
 INSERT OR IGNORE INTO classification_options (category, label) VALUES
     ('venue', 'Kumpula UniSport'),
     ('venue', 'Otaniemi UniSport'),

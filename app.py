@@ -11,6 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import announcements
 import classifications
+import comments
 import users
 
 app = Flask(__name__)
@@ -200,6 +201,7 @@ def show_announcement(announcement_id):
     return render_template(
         "announcement.html", announcement=announcement,
         class_labels=classifications.labels(announcement_id),
+        messages=comments.for_announcement(announcement_id),
     )
 
 
@@ -239,6 +241,21 @@ def delete_announcement(announcement_id):
     announcements.remove(announcement_id, session["user_id"])
     flash("Pelivuoro poistettu.")
     return redirect(url_for("index"))
+
+
+@app.route("/announcements/<int:announcement_id>/comments", methods=["POST"])
+def add_comment(announcement_id):
+    if not logged_in():
+        abort(403)
+    check_csrf()
+    require_announcement(announcement_id)
+    content = request.form.get("content", "").strip()
+    if not 1 <= len(content) <= 1000:
+        flash("Viestin pituuden tulee olla 1–1000 merkkiä.")
+        return redirect(url_for("show_announcement", announcement_id=announcement_id))
+    comments.add(announcement_id, session["user_id"], content)
+    flash("Viesti lisätty.")
+    return redirect(url_for("show_announcement", announcement_id=announcement_id))
 
 
 if __name__ == "__main__":

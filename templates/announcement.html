@@ -30,4 +30,28 @@
       </div>
     {% endif %}
   </article>
+  <section class="discussion">
+    <h2>Viestit ({{ messages|length }})</h2>
+    {% if messages %}
+      {% for message in messages %}
+        <article class="card message">
+          <p class="muted"><a href="{{ url_for('show_user', user_id=message.user_id) }}">{{ message.username }}</a>
+            · {{ message.created_at }}</p>
+          <p class="description">{{ message.content }}</p>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p class="empty">Ei vielä viestejä.</p>
+    {% endif %}
+    {% if session.user_id %}
+      <form action="{{ url_for('add_comment', announcement_id=announcement.id) }}" method="post" class="form-card">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <label for="content">Kirjoita viesti (1–1000 merkkiä)</label>
+        <textarea id="content" name="content" rows="4" required maxlength="1000"></textarea>
+        <button type="submit">Lähetä viesti</button>
+      </form>
+    {% else %}
+      <p><a href="{{ url_for('login') }}">Kirjaudu sisään</a> lähettääksesi viestin.</p>
+    {% endif %}
+  </section>
 {% endblock %}
