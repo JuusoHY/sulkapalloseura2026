@@ -21,11 +21,13 @@ PAGE_SIZE = 12
 
 @app.before_request
 def prepare_csrf():
+    """Create a CSRF token for a new session."""
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(16)
 
 
 def check_csrf():
+    """Reject requests without a matching CSRF token."""
     sent = request.form.get("csrf_token", "")
     saved = session.get("csrf_token", "")
     if not sent or not sent.isascii() or not secrets.compare_digest(sent, saved):
@@ -33,10 +35,12 @@ def check_csrf():
 
 
 def logged_in():
+    """Return whether the session contains a logged-in user."""
     return "user_id" in session
 
 
 def require_announcement(announcement_id):
+    """Fetch an announcement or return a not-found response."""
     announcement = announcements.get(announcement_id)
     if announcement is None:
         abort(404)
@@ -44,11 +48,13 @@ def require_announcement(announcement_id):
 
 
 def check_owner(announcement):
+    """Reject access unless the current user owns the announcement."""
     if not logged_in() or announcement["user_id"] != session["user_id"]:
         abort(403)
 
 
 def form_values():
+    """Read and normalize the announcement form values."""
     return {
         "title": request.form.get("title", "").strip(),
         "location": request.form.get("location", "").strip(),
@@ -86,6 +92,7 @@ def validate_announcement(values):
 
 
 def class_groups(options):
+    """Group database options by their classification category."""
     return {
         "venue": [o for o in options if o["category"] == "venue"],
         "skill": [o for o in options if o["category"] == "skill"],
@@ -93,6 +100,7 @@ def class_groups(options):
 
 
 def announcement_form(heading, announcement, values, selected_ids, errors=None):
+    """Render a form with its current values and validation errors."""
     options = classifications.available()
     return render_template(
         "announcement_form.html", heading=heading, announcement=announcement,
@@ -121,6 +129,7 @@ def page_numbers(total_count):
 
 @app.route("/")
 def index():
+    """Show a page of matching announcements."""
     search = request.args.get("q", "").strip()[:100]
     total_count = announcements.count_all(search)
     page, page_count = page_numbers(total_count)
@@ -132,6 +141,7 @@ def index():
 
 @app.route("/users/<int:user_id>")
 def show_user(user_id):
+    """Show profile statistics and a page of the user's announcements."""
     user = users.profile(user_id)
     if user is None:
         abort(404)
@@ -145,6 +155,7 @@ def show_user(user_id):
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    """Register a user after validating all submitted fields."""
     if request.method == "GET":
         return render_template("register.html")
     check_csrf()
@@ -171,6 +182,7 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    """Authenticate a user and start a fresh session."""
     if request.method == "GET":
         return render_template("login.html")
     check_csrf()
@@ -192,6 +204,7 @@ def login():
 
 @app.route("/logout", methods=["POST"])
 def logout():
+    """End the session after checking its CSRF token."""
     check_csrf()
     session.clear()
     return redirect(url_for("index"))
@@ -199,6 +212,7 @@ def logout():
 
 @app.route("/announcements/new", methods=["GET", "POST"])
 def new_announcement():
+    """Display or process the new announcement form."""
     if not logged_in():
         if request.method == "GET":
             return redirect(url_for("login"))
@@ -225,6 +239,7 @@ def new_announcement():
 
 @app.route("/announcements/<int:announcement_id>")
 def show_announcement(announcement_id):
+    """Display an announcement, its classifications and discussion."""
     announcement = require_announcement(announcement_id)
     return render_template(
         "announcement.html", announcement=announcement,
@@ -235,6 +250,7 @@ def show_announcement(announcement_id):
 
 @app.route("/announcements/<int:announcement_id>/edit", methods=["GET", "POST"])
 def edit_announcement(announcement_id):
+    """Allow the owner to update an existing announcement."""
     announcement = require_announcement(announcement_id)
     check_owner(announcement)
     if request.method == "GET":
@@ -261,6 +277,7 @@ def edit_announcement(announcement_id):
 
 @app.route("/announcements/<int:announcement_id>/delete", methods=["GET", "POST"])
 def delete_announcement(announcement_id):
+    """Allow the owner to confirm and delete an announcement."""
     announcement = require_announcement(announcement_id)
     check_owner(announcement)
     if request.method == "GET":
@@ -273,6 +290,7 @@ def delete_announcement(announcement_id):
 
 @app.route("/announcements/<int:announcement_id>/comments", methods=["POST"])
 def add_comment(announcement_id):
+    """Add a validated discussion message to an announcement."""
     if not logged_in():
         abort(403)
     check_csrf()

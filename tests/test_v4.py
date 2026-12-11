@@ -1,9 +1,9 @@
 """Checkpoint 4 feature and security tests using unittest and Flask's test client."""
 
 import sqlite3
-from contextlib import closing
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 import app
@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class CheckpointFourTests(unittest.TestCase):
+    """Test the extended application features and validation."""
     def setUp(self):
+        """Create a fresh temporary database and test client."""
+        self.old_database = db.DATABASE
         self.tempdir = tempfile.TemporaryDirectory()
         db.DATABASE = str(Path(self.tempdir.name) / "test.db")
         with closing(sqlite3.connect(db.DATABASE)) as connection:
@@ -28,14 +31,18 @@ class CheckpointFourTests(unittest.TestCase):
         }
 
     def tearDown(self):
+        """Remove the temporary database."""
+        db.DATABASE = self.old_database
         self.tempdir.cleanup()
 
     def token(self):
+        """Read the current session's CSRF token."""
         self.client.get("/")
         with self.client.session_transaction() as sess:
             return sess["csrf_token"]
 
     def register_and_login(self, name):
+        """Create and authenticate a test user."""
         self.assertEqual(self.client.post("/register", data={
             "csrf_token": self.token(), "username": name,
             "password1": "salasana123", "password2": "salasana123",
@@ -46,11 +53,13 @@ class CheckpointFourTests(unittest.TestCase):
         }).status_code, 302)
 
     def create_announcement(self, payload=None):
+        """Submit an announcement with a valid token."""
         data = dict(self.payload if payload is None else payload)
         data["csrf_token"] = self.token()
         return self.client.post("/announcements/new", data=data)
 
     def test_profile_classifications_and_messages(self):
+        """Check profiles, classifications and messages."""
         self.register_and_login("pelaaja1")
         self.assertEqual(self.client.get("/users/1").status_code, 200)
         created = self.create_announcement()
@@ -76,6 +85,7 @@ class CheckpointFourTests(unittest.TestCase):
         self.assertEqual(self.client.get("/users/999").status_code, 404)
 
     def test_input_and_permissions(self):
+        """Check combined validation errors and access restrictions."""
         self.register_and_login("pelaaja1")
         bad = dict(self.payload)
         bad.update(title="x", play_time="invalid", class_ids=["9999"])
@@ -136,6 +146,7 @@ class CheckpointFourTests(unittest.TestCase):
         self.assertIn(b"01.12.2026", self.client.get("/announcements/1").data)
 
     def test_long_password_rejected(self):
+        """Reject a password that exceeds the allowed length."""
         response = self.client.post("/register", data={
             "csrf_token": self.token(), "username": "pitkasalasana",
             "password1": "a" * 129, "password2": "a" * 129,

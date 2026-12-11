@@ -4,6 +4,7 @@ import db
 
 
 def available():
+    """Return the available classification options."""
     return db.query(
         """SELECT id, category, label FROM classification_options
            ORDER BY category, id"""
@@ -11,6 +12,7 @@ def available():
 
 
 def selected(announcement_id):
+    """Return the selected option identifiers for an announcement."""
     rows = db.query(
         """SELECT option_id FROM announcement_classifications
            WHERE announcement_id = ? ORDER BY option_id""",
@@ -20,6 +22,7 @@ def selected(announcement_id):
 
 
 def labels(announcement_id):
+    """Return the classification labels for an announcement."""
     return db.query(
         """SELECT o.category, o.label
            FROM classification_options o

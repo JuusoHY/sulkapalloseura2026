@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class SulkapalloseuraTests(unittest.TestCase):
+    """Test the original application features and authorization."""
     def setUp(self):
+        """Create a fresh temporary database and test client."""
+        self.old_database = db.DATABASE
         self.tempdir = tempfile.TemporaryDirectory()
         db.DATABASE = str(Path(self.tempdir.name) / "test.db")
         connection = sqlite3.connect(db.DATABASE)
@@ -27,25 +30,31 @@ class SulkapalloseuraTests(unittest.TestCase):
         }
 
     def tearDown(self):
+        """Remove the temporary database."""
+        db.DATABASE = self.old_database
         self.tempdir.cleanup()
 
     def token(self):
+        """Read the current session's CSRF token."""
         self.client.get("/")
         with self.client.session_transaction() as session:
             return session["csrf_token"]
 
     def register(self, name):
+        """Register a test user."""
         return self.client.post("/register", data={
             "username": name, "password1": "salasana123", "password2": "salasana123",
             "csrf_token": self.token()
         })
 
     def login(self, name):
+        """Log in a test user."""
         return self.client.post("/login", data={
             "username": name, "password": "salasana123", "csrf_token": self.token()
         })
 
     def test_register_login_logout(self):
+        """Check account creation and session handling."""
         self.assertEqual(self.register("testaaja").status_code, 302)
         self.assertEqual(self.login("testaaja").status_code, 302)
         response = self.client.get("/")
@@ -56,6 +65,7 @@ class SulkapalloseuraTests(unittest.TestCase):
             self.assertNotIn("user_id", session)
 
     def test_create_search_edit_delete(self):
+        """Exercise the announcement lifecycle and search."""
         self.register("pelaaja")
         self.login("pelaaja")
         response = self.client.post("/announcements/new", data={
@@ -75,6 +85,7 @@ class SulkapalloseuraTests(unittest.TestCase):
         self.assertEqual(self.client.get("/announcements/1").status_code, 404)
 
     def test_permissions_csrf_and_input(self):
+        """Reject invalid values and unauthorized writes."""
         self.register("pelaaja1")
         self.login("pelaaja1")
         self.assertEqual(self.client.post("/announcements/new", data=self.payload).status_code, 403)

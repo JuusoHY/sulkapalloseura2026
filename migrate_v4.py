@@ -36,6 +36,7 @@ INSERT OR IGNORE INTO classification_options (category, label) VALUES
 
 
 def main():
+    """Add missing tables and options to an existing database."""
     if not DATABASE.is_file():
         raise SystemExit("database.db puuttuu. Suorita ensin python init_db.py.")
     connection = sqlite3.connect(DATABASE)

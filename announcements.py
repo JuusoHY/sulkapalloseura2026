@@ -8,6 +8,7 @@ USER_PAGE_SQL = """SELECT id, title, location, play_date, play_time, players_nee
 
 
 def get(announcement_id):
+    """Return a single announcement and its author, if it exists."""
     rows = db.query(
         """SELECT a.id, a.user_id, a.title, a.location, a.play_date,
                   a.play_time, a.players_needed, a.description, a.created_at,
@@ -59,6 +60,7 @@ def for_user(user_id, page, page_size):
 
 
 def create(user_id, values):
+    """Insert an announcement and return its database identifier."""
     return db.execute(
         """INSERT INTO announcements
            (user_id, title, location, play_date, play_time, players_needed, description)
@@ -69,6 +71,7 @@ def create(user_id, values):
 
 
 def update(announcement_id, user_id, values):
+    """Update the announcement belonging to the specified user."""
     db.execute(
         """UPDATE announcements
            SET title = ?, location = ?, play_date = ?, play_time = ?,
@@ -81,5 +84,6 @@ def update(announcement_id, user_id, values):
 
 
 def remove(announcement_id, user_id):
+    """Delete an announcement belonging to the specified user."""
     db.execute("DELETE FROM announcements WHERE id = ? AND user_id = ?",
                [announcement_id, user_id])
