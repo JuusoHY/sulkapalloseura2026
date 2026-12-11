@@ -17,7 +17,7 @@
     <label for="location">Pelipaikka (2–100 merkkiä)</label>
     <input name="location" id="location" required minlength="2" maxlength="100"
            value="{{ values.get('location', '') }}" placeholder="Esim. Kumpula UniSport">
-    <label for="play_date">Pelipäivä</label>
+    <label for="play_date">Pelipäivä (päivä, kuukausi ja vuosi)</label>
     <input name="play_date" id="play_date" type="date" required
            value="{{ values.get('play_date', '') }}">
     <label for="play_time">Kellonaika (24 h)</label>

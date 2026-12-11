@@ -66,7 +66,8 @@ def validate_announcement(values):
     if not 2 <= len(values["location"]) <= 100:
         errors.append("Pelipaikan pituuden tulee olla 2–100 merkkiä.")
     try:
-        date.fromisoformat(values["play_date"])
+        if date.fromisoformat(values["play_date"]).isoformat() != values["play_date"]:
+            raise ValueError("Noncanonical date")
     except ValueError:
         errors.append("Anna kelvollinen pelipäivä.")
     if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", values["play_time"]):
@@ -97,6 +98,15 @@ def announcement_form(heading, announcement, values, selected_ids, errors=None):
         values=values, selected_ids=selected_ids,
         groups=class_groups(options), errors=errors or [],
     )
+
+
+@app.template_filter("format_date")
+def format_date(value):
+    """Display a stored date in Finnish format without changing its value."""
+    try:
+        return date.fromisoformat(value).strftime("%d.%m.%Y")
+    except ValueError:
+        return value
 
 
 @app.route("/")

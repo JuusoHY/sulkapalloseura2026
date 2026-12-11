@@ -5,7 +5,7 @@
   <article class="card details">
     <h1>{{ announcement.title }}</h1>
     <p><strong>Pelipaikka:</strong> {{ announcement.location }}</p>
-    <p><strong>Päivä:</strong> {{ announcement.play_date }}</p>
+    <p><strong>Päivä:</strong> {{ announcement.play_date|format_date }}</p>
     <p><strong>Kellonaika:</strong> {{ announcement.play_time }}</p>
     <p><strong>Tarvittava pelaajamäärä:</strong> {{ announcement.players_needed }} {{ 'pelaaja' if announcement.players_needed == 1 else 'pelaajaa' }}</p>
     <p><strong>Ilmoittaja:</strong>

@@ -106,6 +106,14 @@ class CheckpointFourTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 403)
 
+    def test_date_format(self):
+        """Require ISO input and display dates in Finnish format."""
+        self.register_and_login("pelaaja1")
+        response = self.create_announcement({**self.payload, "play_date": "20261201"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.create_announcement().status_code, 302)
+        self.assertIn(b"01.12.2026", self.client.get("/announcements/1").data)
+
     def test_long_password_rejected(self):
         response = self.client.post("/register", data={
             "csrf_token": self.token(), "username": "pitkasalasana",
