@@ -27,7 +27,7 @@ def prepare_csrf():
 def check_csrf():
     sent = request.form.get("csrf_token", "")
     saved = session.get("csrf_token", "")
-    if not sent or not secrets.compare_digest(sent, saved):
+    if not sent or not sent.isascii() or not secrets.compare_digest(sent, saved):
         abort(403)
 
 
@@ -150,7 +150,9 @@ def login():
     check_csrf()
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
-    user = users.login_details(username)
+    user = None
+    if 3 <= len(username) <= 30 and 8 <= len(password) <= 128:
+        user = users.login_details(username)
     if user is None or not check_password_hash(user["password_hash"], password):
         return render_template("login.html", error="Väärä tunnus tai salasana.",
                                username=username), 400

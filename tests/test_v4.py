@@ -98,6 +98,14 @@ class CheckpointFourTests(unittest.TestCase):
             count = connection.execute("SELECT COUNT(id) FROM comments").fetchone()[0]
         self.assertEqual(count, 0)
 
+    def test_malformed_csrf(self):
+        """Reject non-ASCII CSRF tokens without raising an exception."""
+        self.register_and_login("pelaaja1")
+        response = self.client.post("/announcements/new", data={
+            **self.payload, "csrf_token": "ä" * 32,
+        })
+        self.assertEqual(response.status_code, 403)
+
     def test_long_password_rejected(self):
         response = self.client.post("/register", data={
             "csrf_token": self.token(), "username": "pitkasalasana",
