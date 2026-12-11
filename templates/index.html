@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "pagination.html" import page_links %}
 {% block title %}Pelivuorot{% endblock %}
 {% block content %}
   <div class="heading-row">
@@ -18,7 +19,7 @@
       <button type="submit">Hae</button>
     </div>
   </form>
-  {% if search %}<p>Hakutulokset sanalle <strong>{{ search }}</strong>: {{ announcements|length }}</p>{% endif %}
+  {% if search %}<p>Hakutulokset sanalle <strong>{{ search }}</strong>: {{ total_count }}</p>{% endif %}
   {% if announcements %}
     <div class="list">
       {% for a in announcements %}
@@ -34,4 +35,5 @@
   {% else %}
     <p class="empty">Ilmoituksia ei löytynyt. {% if search %}Kokeile toista hakusanaa.{% else %}Ole ensimmäinen ilmoittaja!{% endif %}</p>
   {% endif %}
+  {{ page_links(page, page_count, "index", {'q': search}) }}
 {% endblock %}

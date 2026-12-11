@@ -16,6 +16,7 @@ import users
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+PAGE_SIZE = 12
 
 
 @app.before_request
@@ -109,11 +110,23 @@ def format_date(value):
         return value
 
 
+def page_numbers(total_count):
+    """Validate the requested page, keeping page one valid for empty lists."""
+    page_count = max(1, (total_count + PAGE_SIZE - 1) // PAGE_SIZE)
+    page = request.args.get("page", 1, type=int)
+    if not 1 <= page <= page_count:
+        abort(404)
+    return page, page_count
+
+
 @app.route("/")
 def index():
     search = request.args.get("q", "").strip()[:100]
+    total_count = announcements.count_all(search)
+    page, page_count = page_numbers(total_count)
     return render_template(
-        "index.html", announcements=announcements.get_all(search), search=search,
+        "index.html", announcements=announcements.get_all(search, page, PAGE_SIZE),
+        search=search, total_count=total_count, page=page, page_count=page_count,
     )
 
 
@@ -122,8 +135,11 @@ def show_user(user_id):
     user = users.profile(user_id)
     if user is None:
         abort(404)
+    page, page_count = page_numbers(user["announcement_count"])
     return render_template(
-        "user.html", user=user, announcements=announcements.for_user(user_id),
+        "user.html", user=user,
+        announcements=announcements.for_user(user_id, page, PAGE_SIZE),
+        page=page, page_count=page_count,
     )
 
 

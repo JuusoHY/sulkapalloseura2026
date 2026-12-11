@@ -98,6 +98,27 @@ class CheckpointFourTests(unittest.TestCase):
             count = connection.execute("SELECT COUNT(id) FROM comments").fetchone()[0]
         self.assertEqual(count, 0)
 
+    def test_pagination_and_search(self):
+        """Check list limits, search counts and page links on both listing views."""
+        self.register_and_login("pelaaja1")
+        for number in range(app.PAGE_SIZE + 1):
+            payload = {**self.payload, "title": f"Testivuoro {number:02d}"}
+            self.assertEqual(self.create_announcement(payload).status_code, 302)
+        first = self.client.get("/?q=Testivuoro")
+        second = self.client.get("/?q=Testivuoro&page=2")
+        self.assertIn(b"Sivu 1 / 2", first.data)
+        self.assertIn(b"Sivu 2 / 2", second.data)
+        self.assertIn(b"Testivuoro 12", first.data)
+        self.assertNotIn(b"Testivuoro 00", first.data)
+        self.assertIn(b"Testivuoro 00", second.data)
+        self.assertNotIn(b"Testivuoro 12", second.data)
+        self.assertIn(b"q=Testivuoro", first.data)
+        self.assertIn(b"Sivu 2 / 2", self.client.get("/users/1?page=2").data)
+        self.assertEqual(self.client.get("/?page=0").status_code, 404)
+        self.assertEqual(self.client.get("/?page=3").status_code, 404)
+        self.assertEqual(self.client.get("/?q=notfound").status_code, 200)
+        self.assertEqual(self.client.get("/?q=notfound&page=2").status_code, 404)
+
     def test_malformed_csrf(self):
         """Reject non-ASCII CSRF tokens without raising an exception."""
         self.register_and_login("pelaaja1")

@@ -9,3 +9,6 @@ legend { font-weight: bold; }
 .message { margin-bottom: .75rem; }
 .message .muted { margin-top: 0; }
 .error ul { margin: .5rem 0 0; }
+
+.pagination { justify-content: center; margin: 1.5rem 0; gap: .8rem; }
+.pagination span { font-weight: bold; }

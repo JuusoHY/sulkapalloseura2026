@@ -1,0 +1,13 @@
+{% macro page_links(page, page_count, endpoint, parameters) %}
+  {% if page_count > 1 %}
+    <nav class="pagination" aria-label="Sivutus">
+      {% if page > 1 %}
+        <a class="button secondary" href="{{ url_for(endpoint, page=page-1, **parameters) }}">← Edellinen</a>
+      {% endif %}
+      <span>Sivu {{ page }} / {{ page_count }}</span>
+      {% if page < page_count %}
+        <a class="button" href="{{ url_for(endpoint, page=page+1, **parameters) }}">Seuraava →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}

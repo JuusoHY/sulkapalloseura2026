@@ -2,6 +2,10 @@
 
 import db
 
+USER_PAGE_SQL = """SELECT id, title, location, play_date, play_time, players_needed
+                   FROM announcements WHERE user_id = ?
+                   ORDER BY play_date, play_time, id DESC LIMIT ? OFFSET ?"""
+
 
 def get(announcement_id):
     rows = db.query(
@@ -16,26 +20,41 @@ def get(announcement_id):
     return rows[0] if rows else None
 
 
-def get_all(search):
+def search_filter(search):
+    """Return a fixed SQL condition and bound search parameters."""
+    if not search:
+        return "", []
+    pattern = f"%{search}%"
+    return (
+        " WHERE a.title LIKE ? OR a.location LIKE ? OR a.description LIKE ?",
+        [pattern, pattern, pattern],
+    )
+
+
+def count_all(search):
+    """Count all announcements matching the search."""
+    condition, params = search_filter(search)
+    sql = "SELECT COUNT(a.id) FROM announcements a" + condition
+    return db.query(sql, params)[0][0]
+
+
+def get_all(search, page, page_size):
+    """Return only one page of announcements in deterministic order."""
     sql = """SELECT a.id, a.user_id, a.title, a.location, a.play_date,
                     a.play_time, a.players_needed, u.username
              FROM announcements a
              JOIN users u ON u.id = a.user_id"""
-    params = []
-    if search:
-        sql += " WHERE a.title LIKE ? OR a.location LIKE ? OR a.description LIKE ?"
-        pattern = f"%{search}%"
-        params = [pattern, pattern, pattern]
-    sql += " ORDER BY a.play_date, a.play_time, a.id DESC"
+    condition, params = search_filter(search)
+    sql += condition + " ORDER BY a.play_date, a.play_time, a.id DESC LIMIT ? OFFSET ?"
+    params.extend([page_size, (page - 1) * page_size])
     return db.query(sql, params)
 
 
-def for_user(user_id):
+def for_user(user_id, page, page_size):
+    """Return one page of the user's announcements."""
     return db.query(
-        """SELECT id, title, location, play_date, play_time, players_needed
-           FROM announcements WHERE user_id = ?
-           ORDER BY play_date, play_time, id DESC""",
-        [user_id],
+        USER_PAGE_SQL,
+        [user_id, page_size, (page - 1) * page_size],
     )
 
 
