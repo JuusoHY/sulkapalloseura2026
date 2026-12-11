@@ -94,7 +94,40 @@ eivät ole kirjautumiseen tarkoitettuja tilejä.
 
 <!-- benchmark-start -->
 
-Mittauksen tulokset lisätään suorittamalla yllä oleva mittauskomento.
+Testi suoritettiin erillisellä automaattisesti luodulla SQLite-tietokannalla.
+Tietokannassa oli 1000 käyttäjää, 100000 ilmoitusta,
+200000 luokitteluvalintaa ja 10000 viestiä.
+Testidata on toistettavissa tiedostolla `seed.py`.
+
+Testattu sivu: käyttäjän 1 profiilisivu (`/users/1?page=1`). Sivulla näytetään
+ilmoitusten kokonaismäärä ja enintään 12 ilmoitusta. Mittaus tehtiin
+Flaskin testiasiakkaalla koko HTTP-vastauksen muodostamisesta (SQL-kyselyt ja
+HTML-sivupohja mukaan lukien), ilman selaimen tai verkkoyhteyden viivettä.
+Kummassakin tilanteessa tehtiin 5 lämmityspyyntöä ja 30 mitattua
+pyyntöä. Taulukon ajat ovat mediaaneja.
+
+| Indeksi | Sivun muodostamisaika |
+| --- | ---: |
+| Ilman käyttäjäindeksiä | 22.979 ms |
+| Käyttäjäindeksin kanssa | 0.962 ms |
+
+Indeksi `idx_announcements_user_date` on määritelty sarakkeille
+`(user_id, play_date, play_time, id DESC)`. Se auttaa hakemaan käyttäjän
+ilmoituksia suoraan oikeassa järjestyksessä ja laskemaan ilmoitusten määrän.
+Muut indeksit pysyivät molemmissa mittauksissa samoina.
+
+Ilman indeksiä / indeksin kanssa -aikojen suhde: 23.89.
+Yli yhden oleva suhde tarkoittaa, että sivun muodostaminen nopeutui.
+Molemmilla kerroilla palvelimen palauttama HTML oli sama.
+
+SQLite `EXPLAIN QUERY PLAN`:
+
+- Ilman indeksiä: `SCAN announcements; USE TEMP B-TREE FOR ORDER BY`
+- Indeksin kanssa: `SEARCH announcements USING INDEX idx_announcements_user_date (user_id=?)`
+
+Mittausympäristö: Windows ARM64,
+Python 3.14.10, SQLite 3.50.4.
+Ajat kuvaavat tätä testiä ja vaihtelevat koneen ja kuormituksen mukaan.
 
 <!-- benchmark-end -->
 
