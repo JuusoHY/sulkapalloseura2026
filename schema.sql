@@ -19,6 +19,8 @@ CREATE TABLE announcements (
 );
 
 CREATE INDEX idx_announcements_date ON announcements(play_date, play_time);
+CREATE INDEX idx_announcements_user_date
+    ON announcements(user_id, play_date, play_time, id DESC);
 
 CREATE TABLE classification_options (
     id INTEGER PRIMARY KEY,
